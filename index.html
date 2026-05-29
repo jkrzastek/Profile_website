@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linktree Clone - Iga Krząstek</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome dla ikon społecznościowych -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Analytics - warunkowo ładowany -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'GA_MEASUREMENT_ID', { 'send_page_view': false });
+    </script>
+    <style>
+        /* Flagi */
+        .flag-icon { width: 20px; height: 14px; object-fit: contain; border-radius: 2px; }
+        
+        /* Animacje */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeInUp { animation: fadeInUp 0.5s ease-out forwards; }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        
+        /* Hover */
+        .social-link { transition: all 0.3s ease; }
+        .social-link:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-pink-800 to-orange-600 min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-500">
+    
+    <!-- Nagłówek: Dark Mode + Język z flagami -->
+    <header class="fixed top-4 left-4 right-4 flex justify-between items-start z-40">
+        <!-- Przełącznik trybu ciemnego -->
+        <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-all" title="Tryb ciemny">
+            <i class="fas fa-moon text-white" id="theme-icon"></i>
+        </button>
+        
+        <!-- Przełącznik języka z flagami -->
+        <div class="flex gap-2">
+            <button onclick="switchLang('pl')" class="lang-btn flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-white/20 text-white" data-lang="pl">
+                <svg class="flag-icon" viewBox="0 0 36 24"><rect width="36" height="24" rx="2" fill="#DC143C"/><rect width="36" height="12" fill="white"/><rect x="0" y="0" width="36" height="24" fill="none" stroke="#DC143C" stroke-width="0.5"/></svg>
+                PL
+            </button>
+            <button onclick="switchLang('en')" class="lang-btn flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-white/10 text-white/70" data-lang="en">
+                <svg class="flag-icon" viewBox="0 0 36 24"><rect width="36" height="24" rx="2" fill="#012169"/><rect x="15" y="0" width="6" height="24" fill="white"/><rect x="17" y="0" width="2" height="24" fill="#DC143C"/><rect x="0" y="10" width="36" height="6" fill="white"/><rect x="0" y="12" width="36" height="2" fill="#DC143C"/><path d="M0 0L36 24M36 0L0 24" stroke="white" stroke-width="1"/></svg>
+                EN
+            </button>
+        </div>
+    </header>
+
+    <!-- Główny kontener -->
+    <main class="w-full max-w-md space-y-6 pt-12">
+        
+        <!-- Avatar -->
+        <div class="flex justify-center animate-fadeInUp">
+            <img id="avatar" src="./CV_foto_1.jpg" alt="Profil" class="w-32 h-32 rounded-full border-4 border-white/30 shadow-xl object-cover" onerror="this.src='https://ui-avatars.com/api/?name=Iga+K&background=f48fb1&color=fff&size=256'">
+        </div>
+        
+        <!-- Bio -->
+        <div class="text-center animate-fadeInUp delay-100">
+            <h1 id="bio-name" class="text-2xl font-bold text-white mb-2"></h1>
+            <p id="bio-text" class="text-white/90 text-sm leading-relaxed"></p>
+        </div>
+        
+        <!-- Social Links z ikonami FA -->
+        <div class="space-y-3 animate-fadeInUp delay-200" id="social-links"></div>
+        
+        <!-- Polityka prywatności -->
+        <div class="text-center mt-4 animate-fadeInUp delay-300">
+            <button onclick="showPrivacyPolicy(event)" class="text-white/60 text-sm hover:text-white/80 transition-colors underline">
+                <span id="privacy-policy"></span>
+            </button>
+        </div>
+        
+    </main>
+    
+    <!-- Cookie Consent Modal -->
+    <div id="cookie-modal" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gray-900 border border-white/20 rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-fadeInUp">
+            <h2 class="text-xl font-bold text-white mb-3" id="cookie-title"></h2>
+            <p class="text-white/70 text-sm mb-4" id="cookie-desc"></p>
+            <div class="flex gap-3">
+                <button onclick="acceptCookies()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-lg transition-all">
+                    <span id="cookie-accept"></span>
+                </button>
+                <button onclick="declineCookies()" class="flex-1 bg-white/10 hover:bg-white/20 text-white font-medium py-2 px-4 rounded-lg transition-all">
+                    <span id="cookie-decline"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Consent Modal -->
+    <div id="privacy-modal" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-gray-900 border border-white/20 rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-fadeInUp">
+            <h2 class="text-xl font-bold text-white mb-3" id="privacy-title"></h2>
+            <p class="text-white/70 text-sm mb-4 max-h-60 overflow-y-auto" id="privacy-text"></p>
+            <button onclick="closePrivacyPolicy()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-lg transition-all">
+                <span id="privacy-close"></span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // KONFIGURACJA
+        const CONFIG = {
+            // GA Measurement ID
+            gaMeasurementId: 'G-XXXXXXXXXX',
+            
+            // Avatar - musisz wrzucić plik CV_foto_1.jpg do tego folderu!
+            // Lub użyj URL: 'https://twoj-serwer.pl/zdjecie.jpg'
+            avatar: './obraz1_ai.png',
+            
+            name: 'Iga Krząstek',
+            email: 'iga.kontakt@email.com',
+            phone: '+48123456789',
+            facebook: 'https://facebook.com/igakrzastek',
+            instagram: 'https://instagram.com/igakrzastek',
+            linkedin: 'https://www.linkedin.com/in/jadwiga-krz%C4%85stek-297134278/'
+        };
+        
+        // TŁUMACZENIA
+        const TRANSLATIONS = {
+            pl: {
+                bio: 'Studentka bioinformatyki na Uniwersytecie Jagiellońskim (Wydział Biochemii, Biofizyki i Biotechnologii) w Krakowie. Pasjonuję się transformowaniem współczesnej medycyny dzięki wykorzystaniu informatyki i matematyki.',
+                cookieTitle: '🍪 Polityka Cookies',
+                cookieDesc: 'Ta strona używa Google Analytics do analizy ruchu. Bez Twojej zgody dane nie będą zbierane.',
+                cookieAccept: 'Akceptuję',
+                cookieDecline: 'Odmawiam',
+                cookieFooter: 'Polityka cookie',
+                cookieSettings: 'Ustawienia cookies',
+                privacyPolicy: 'Polityka prywatności',
+                links: { facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', email: 'Email', phone: 'Telefon' },
+                privacyTitle: 'Polityka Prywatności',
+                privacyText: 'Ta strona internetowa używa plików cookies do analizy ruchu. Dane zbierane przez Google Analytics są anonimowe i nie identyfikują użytkownika osobowo. Korzystając ze strony akceptujesz politykę cookies.',
+                privacyClose: 'Zamknij'
+            },
+            en: {
+                bio: 'A Masters student in Bioinformatics at the Jagiellonian University in Kraków. I am passionate about transforming modern medicine through informatics and mathematics.',
+                cookieTitle: '🍪 Cookie Policy',
+                cookieDesc: 'This website uses Google Analytics. Without your consent, data will not be collected.',
+                cookieAccept: 'Accept',
+                cookieDecline: 'Decline',
+                cookieFooter: 'Cookie Policy',
+                cookieSettings: 'Cookie Settings',
+                privacyPolicy: 'Privacy Policy',
+                links: { facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', email: 'Email', phone: 'Phone' },
+                privacyTitle: 'Privacy Policy',
+                privacyText: 'This website uses cookies to analyze traffic. Data collected by Google Analytics is anonymous and does not personally identify you. By using this site you accept the cookie policy.',
+                privacyClose: 'Close'
+            }
+        };
+        
+        let currentLang = 'pl';
+        let isDarkMode = false;
+        
+        // INICJALIZACJA
+        function init() {
+            // Tryb ciemny
+            if (localStorage.getItem('theme') === 'dark') enableDarkMode();
+            
+            // Cookie consent
+            const consent = localStorage.getItem('cookie-consent');
+            if (!consent) setTimeout(() => document.getElementById('cookie-modal').classList.remove('hidden'), 1500);
+            else if (consent === 'accepted') enableAnalytics();
+            
+            renderUI();
+            renderSocialLinks();
+        }
+        
+        function renderUI() {
+            const t = TRANSLATIONS[currentLang];
+            document.getElementById('bio-name').textContent = CONFIG.name;
+            document.getElementById('bio-text').textContent = t.bio;
+            document.getElementById('cookie-title').textContent = t.cookieTitle;
+            document.getElementById('cookie-desc').textContent = t.cookieDesc;
+            document.getElementById('cookie-accept').textContent = t.cookieAccept;
+            document.getElementById('cookie-decline').textContent = t.cookieDecline;
+            document.getElementById('privacy-policy').textContent = t.privacyPolicy;
+            document.getElementById('privacy-title').textContent = t.privacyTitle;
+            document.getElementById('privacy-text').textContent = t.privacyText;
+            document.getElementById('privacy-close').textContent = t.privacyClose;
+        }
+        
+        function renderSocialLinks() {
+            const t = TRANSLATIONS[currentLang].links;
+            const links = [
+                { url: CONFIG.facebook, icon: 'fab fa-facebook-f', label: t.facebook, color: 'bg-[#1877F2]' },
+                { url: CONFIG.instagram, icon: 'fab fa-instagram', label: t.instagram, color: 'bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737]' },
+                { url: CONFIG.linkedin, icon: 'fab fa-linkedin-in', label: t.linkedin, color: 'bg-[#0A66C2]' },
+                { url: 'mailto:' + CONFIG.email, icon: 'fas fa-envelope', label: t.email, color: 'bg-gray-600' },
+                { url: 'tel:' + CONFIG.phone, icon: 'fas fa-phone', label: t.phone, color: 'bg-green-600' }
+            ];
+            
+            document.getElementById('social-links').innerHTML = links.map(function(link, i) {
+                return '<a href="' + link.url + '" target="_blank" class="social-link flex items-center gap-3 ' + link.color + ' text-white font-medium py-3 px-4 rounded-xl shadow-lg">' +
+                    '<i class="' + link.icon + ' text-lg w-5"></i>' +
+                    '<span class="flex-1">' + link.label + '</span>' +
+                    '<i class="fas fa-chevron-right text-xs opacity-50"></i></a>';
+            }).join('');
+        }
+        
+        function switchLang(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(function(btn) {
+                btn.className = 'lang-btn flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium ' + 
+                    (btn.dataset.lang === lang ? 'bg-white/20 text-white' : 'bg-white/10 text-white/70');
+            });
+            renderUI();
+            renderSocialLinks();
+        }
+        
+        // TRYBY CIEMNY
+        function toggleDarkMode() {
+            isDarkMode ? disableDarkMode() : enableDarkMode();
+        }
+        
+        function enableDarkMode() {
+            isDarkMode = true;
+            document.body.classList.replace('from-purple-900', 'from-gray-900');
+            document.body.classList.replace('via-pink-800', 'via-gray-800');
+            document.body.classList.replace('to-orange-600', 'to-gray-700');
+            document.getElementById('theme-icon').classList.replace('fa-moon', 'fa-sun');
+            localStorage.setItem('theme', 'dark');
+        }
+        
+        function disableDarkMode() {
+            isDarkMode = false;
+            document.body.classList.replace('from-gray-900', 'from-purple-900');
+            document.body.classList.replace('via-gray-800', 'via-pink-800');
+            document.body.classList.replace('to-gray-700', 'to-orange-600');
+            document.getElementById('theme-icon').classList.replace('fa-sun', 'fa-moon');
+            localStorage.setItem('theme', 'light');
+        }
+        
+        // COOKIE CONSENT
+        function acceptCookies() {
+            localStorage.setItem('cookie-consent', 'accepted');
+            document.getElementById('cookie-modal').classList.add('hidden');
+            enableAnalytics();
+        }
+        
+        function declineCookies() {
+            localStorage.setItem('cookie-consent', 'declined');
+            document.getElementById('cookie-modal').classList.add('hidden');
+        }
+        
+        function showCookieSettings() {
+            document.getElementById('cookie-modal').classList.remove('hidden');
+        }
+        
+        function showPrivacyPolicy(event) {
+            if (event) event.preventDefault();
+            document.getElementById('privacy-modal').classList.remove('hidden');
+        }
+        
+        function closePrivacyPolicy() {
+            document.getElementById('privacy-modal').classList.add('hidden');
+        }
+        
+        function enableAnalytics() {
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', CONFIG.gaMeasurementId, { 'send_page_view': true });
+        }
+        
+        init();
+    </script>
+</body>
+</html>
